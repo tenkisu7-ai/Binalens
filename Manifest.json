@@ -1,0 +1,10 @@
+{
+  "name": "BINALENS - Studio d'Innovation",
+  "short_name": "BINALENS",
+  "description": "Studio personnel d'innovation pour capturer, analyser et piloter ses idées et projets.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#06b6d4",
+  "orientation": "portrait"
+}
