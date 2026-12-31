@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <title>BINALENS — Studio Personnel d'Innovation</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #0f172a;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+    }
+    body {
+      background-color: var(--bg-main);
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+    }
+    .neon-border {
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.12);
+    }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    .listening {
+      background-color: #ef4444 !important;
+      color: white !important;
+      animation: pulse-red 1.5s infinite;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass px-4 py-3 flex items-center justify-between border-b border-slate-800/80">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <i data-lucide="aperture" class="w-5 h-5 text-slate-950"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-wider text-white leading-none">BINALENS</h1>
+        <p class="text-[10px] text-cyan-400 font-medium tracking-widest uppercase">Studio d'Innovation</p>
+      </div>
+    </div>
+    <button onclick="openCaptureModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-lg shadow-blue-500/25 active:scale-95 transition">
+      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Capturer
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="p-4 max-w-2xl mx-auto space-y-4">
+    <!-- Dynamic views injected here -->
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-800/80 px-2 py-2 flex justify-around items-center">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-cyan-400">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Accueil</span>
+    </button>
+    <button onclick="switchTab('ideas')" data-tab="ideas" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="lightbulb" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Idées</span>
+    </button>
+    <button onclick="switchTab('analyzer')" data-tab="analyzer" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="gauge" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Analyse</span>
+    </button>
+    <button onclick="switchTab('projects')" data-tab="projects" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">Projets</span>
+    </button>
+    <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span class="text-[10px] font-medium">BINA AI</span>
+    </button>
+  </nav>
+
+  <!-- Modal Capture d'idée -->
+  <div id="capture-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="zap" class="w-5 h-5 text-cyan-400"></i> Capture rapide
+        </h2>
+        <button onclick="closeCaptureModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveIdea(event)" class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Titre de l'idée</label>
+          <div class="flex gap-2">
+            <input id="idea-title" type="text" required placeholder="Ex: Application de suivi..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <button type="button" onclick="toggleVoice('idea-title', this)" class="bg-slate-800 border border-slate-700 text-cyan-400 p-2.5 rounded-xl hover:bg-slate-700" title="Dicter le titre">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Catégorie</label>
+          <select id="idea-category" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <option value="Technologie">Technologie</option>
+            <option value="Entreprise">Entreprise</option>
+            <option value="Éducation">Éducation</option>
+            <option value="Science">Science</option>
+            <option value="Accessibilité">Accessibilité</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Description / Problème & Solution</label>
+          <div class="flex gap-2 items-start">
+            <textarea id="idea-desc" rows="3" placeholder="Décris ou dicte ton idée..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500"></textarea>
+            <button type="button" onclick="toggleVoice('idea-desc', this)" class="bg-slate-800 border border-slate-700 text-cyan-400 p-2.5 rounded-xl hover:bg-slate-700" title="Dicter la description">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="voice-status" class="text-xs text-cyan-400 hidden">🎙️ Écoute en cours... parlez en français.</p>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-cyan-500/20 active:scale-[0.98] transition">
+          Enregistrer dans IDEA VAULT
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Enregistrement du Service Worker pour PWA / APK
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Données initiales & LocalStorage
+    const defaultData = {
+      ideas: [
+        {
+          id: '1',
+          title: 'Assistant vocal local pour notes',
+          category: 'Technologie',
+          desc: 'Capturer ses idées à la voix dans les transports et les trier automatiquement.',
+          status: 'Analysée',
+          score: 82,
+          date: 'Aujourd\'hui'
+        },
+        {
+          id: '2',
+          title: 'Plateforme d\'entraide étudiante',
+          category: 'Éducation',
+          desc: 'Partage de fiches de révision et quiz rapides entre lycéens et étudiants.',
+          status: 'Nouvelle',
+          score: 74,
+          date: 'Hier'
+        }
+      ],
+      projects: [
+        {
+          id: 'p1',
+          title: 'Prototype BINALENS Mobile',
+          status: 'Development',
+          progress: 65,
+          tasks: [
+            { text: 'Créer le dépôt GitHub Bynalyze', done: true },
+            { text: 'Uploader index.html, manifest.json et sw.js', done: false },
+            { text: 'Générer l\'APK via PWABuilder', done: false }
+          ]
+        }
+      ],
+      messages: [
+        { role: 'ai', text: 'Bonjour ! Je suis BINA AI. Je peux t\'aider à analyser tes idées, structurer un projet ou vérifier tes priorités.' }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('binalens_state')) || defaultData;
+    let currentTab = 'dashboard';
+    let recognition = null;
+    let activeMicBtn = null;
+
+    function saveState() {
+      localStorage.setItem('binalens_state', JSON.stringify(state));
+    }
+
+    // Reconnaissance vocale (Web Speech API)
+    function toggleVoice(targetId, btn) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('voice-status') || document.getElementById('ai-voice-status');
+
+      if (!SpeechRecognition) {
+        alert("La dictée vocale n'est pas supportée par ce navigateur. Utilise Chrome sur Android.");
+        return;
+      }
+
+      if (recognition && activeMicBtn === btn) {
+        recognition.stop();
+        return;
+      }
+
+      if (recognition) recognition.stop();
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'fr-FR';
+      recognition.interimResults = false;
+      activeMicBtn = btn;
+
+      btn.classList.add('listening');
+      if (statusEl) statusEl.classList.remove('hidden');
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById(targetId);
+        if (input) {
+          input.value = input.value ? input.value + ' ' + transcript : transcript;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (statusEl) statusEl.classList.add('hidden');
+        btn.classList.remove('listening');
+        if (event.error === 'not-allowed') {
+          alert("Autorise l'accès au microphone dans les paramètres du navigateur.");
+        }
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        if (statusEl) statusEl.classList.add('hidden');
+        activeMicBtn = null;
+      };
+
+      recognition.start();
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-cyan-400');
+        } else {
+          btn.classList.add('text-slate-400');
+          btn.classList.remove('text-cyan-400');
+        }
+      });
+      render();
+    }
+
+    function openCaptureModal() {
+      document.getElementById('capture-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeCaptureModal() {
+      document.getElementById('capture-modal').classList.add('hidden');
+    }
+
+    function saveIdea(e) {
+      e.preventDefault();
+      const title = document.getElementById('idea-title').value.trim();
+      const category = document.getElementById('idea-category').value;
+      const desc = document.getElementById('idea-desc').value.trim();
+      if (!title) return;
+
+      state.ideas.unshift({
+        id: Date.now().toString(),
+        title, category, desc,
+        status: 'Nouvelle',
+        score: null,
+        date: 'À l\'instant'
+      });
+      saveState();
+      e.target.reset();
+      closeCaptureModal();
+      switchTab('ideas');
+    }
+
+    function convertToProject(ideaId) {
+      const idea = state.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+      idea.status = 'Sélectionnée';
+      state.projects.unshift({
+        id: 'p_' + Date.now(),
+        title: idea.title,
+        status: 'Planning',
+        progress: 10,
+        tasks: [
+          { text: 'Définir le cahier des charges', done: false },
+          { text: 'Créer le premier prototype', done: false }
+        ]
+      });
+      saveState();
+      switchTab('projects');
+    }
+
+    function toggleTask(projId, taskIndex) {
+      const proj = state.projects.find(p => p.id === projId);
+      if (!proj) return;
+      proj.tasks[taskIndex].done = !proj.tasks[taskIndex].done;
+      const doneCount = proj.tasks.filter(t => t.done).length;
+      proj.progress = proj.tasks.length ? Math.round((doneCount / proj.tasks.length) * 100) : 0;
+      saveState();
+      render();
+    }
+
+    function calculateScore() {
+      const u = Number(document.getElementById('val-u').value);
+      const p = Number(document.getElementById('val-p').value);
+      const f = Number(document.getElementById('val-f').value);
+      const c = Number(document.getElementById('val-c').value);
+      const r = Number(document.getElementById('val-r').value);
+      const score = Math.round(((u + p + f + (11 - c) + (11 - r)) / 50) * 100);
+      document.getElementById('score-display').innerText = score + '/100';
+      document.getElementById('lbl-u').innerText = u;
+      document.getElementById('lbl-p').innerText = p;
+      document.getElementById('lbl-f').innerText = f;
+      document.getElementById('lbl-c').innerText = c;
+      document.getElementById('lbl-r').innerText = r;
+    }
+
+    function sendAIMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.messages.push({ role: 'user', text });
+      input.value = '';
+
+      let reply = "C'est noté ! Je te conseille d'enregistrer cette réflexion dans IDEA VAULT puis de la noter dans l'onglet Analyse.";
+      if (text.toLowerCase().includes('idée')) {
+        reply = `Tu as actuellement ${state.ideas.length} idée(s) dans ton coffre. Laquelle veux-tu convertir en projet ?`;
+      } else if (text.toLowerCase().includes('projet')) {
+        reply = `Tu suis ${state.projects.length} projet(s) actif(s). Pense à cocher les tâches terminées dans l'onglet Projets.`;
+      }
+      state.messages.push({ role: 'ai', text: reply });
+      saveState();
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') {
+        const doneTasks = state.projects.reduce((acc, p) => acc + p.tasks.filter(t => t.done).length, 0);
+        container.innerHTML = `
+          <div class="glass neon-border rounded-2xl p-5 bg-gradient-to-br from-slate-900 to-blue-950/40">
+            <p class="text-xs text-cyan-400 font-semibold uppercase tracking-wider mb-1">Centre de pilotage</p>
+            <h2 class="text-xl font-bold text-white mb-2">Bienvenue dans BINALENS</h2>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">Transforme tes idées en projets structurés et garde le contrôle sur tes prototypes.</p>
+            <button onclick="openCaptureModal()" class="w-full py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i> Capturer une idée (voix ou texte)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="glass rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-white">${state.ideas.length}</p>
+              <p class="text-[11px] text-slate-400">Idées</p>
+            </div>
+            <div class="glass rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-cyan-400">${state.projects.length}</p>
+              <p class="text-[11px] text-slate-400">Projets</p>
+            </div>
+            <div class="glass rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-blue-400">${doneTasks}</p>
+              <p class="text-[11px] text-slate-400">Tâches faites</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider px-1">Dernières idées</h3>
+            ${state.ideas.slice(0, 2).map(idea => `
+              <div class="glass rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-white">${idea.title}</p>
+                  <p class="text-[11px] text-cyan-400">${idea.category} • ${idea.status}</p>
+                </div>
+                <span class="text-xs font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300">${idea.score ? idea.score + '/100' : 'À noter'}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentTab === 'ideas') {
+        container.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">IDEA VAULT</h2>
+            <span class="text-xs text-slate-400">${state.ideas.length} enregistrée(s)</span>
+          </div>
+          <div class="space-y-3">
+            ${state.ideas.map(idea => `
+              <div class="glass rounded-2xl p-4 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">${idea.category}</span>
+                    <h3 class="text-base font-bold text-white mt-1">${idea.title}</h3>
+                  </div>
+                  <span class="text-xs font-semibold text-cyan-400">${idea.status}</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${idea.desc || 'Aucune description.'}</p>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                  <span class="text-[10px] text-slate-500">${idea.date}</span>
+                  <button onclick="convertToProject('${idea.id}')" class="text-xs font-semibold text-cyan-400 hover:underline flex items-center gap-1">
+                    Convertir en projet <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentTab === 'analyzer') {
+        container.innerHTML = `
+          <h2 class="text-lg font-bold text-white">IDEA ANALYZER</h2>
+          <p class="text-xs text-slate-400">Évalue une idée sur 100 selon la formule BINALENS (U, P, F, C, R).</p>
+          <div class="glass neon-border rounded-2xl p-5 text-center">
+            <p class="text-xs text-slate-400 uppercase">Score indicatif</p>
+            <p id="score-display" class="text-4xl font-extrabold text-cyan-400 mt-1">60/100</p>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-4">
+            ${[
+              { id: 'u', label: 'Utilité (U)', val: 7 },
+              { id: 'p', label: 'Potentiel (P)', val: 7 },
+              { id: 'f', label: 'Faisabilité (F)', val: 6 },
+              { id: 'c', label: 'Complexité (C - inversé)', val: 5 },
+              { id: 'r', label: 'Difficulté ressources (R - inversé)', val: 5 }
+            ].map(item => `
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">${item.label}</span>
+                  <span id="lbl-${item.id}" class="font-bold text-cyan-400">${item.val}</span>
+                </div>
+                <input id="val-${item.id}" type="ran
